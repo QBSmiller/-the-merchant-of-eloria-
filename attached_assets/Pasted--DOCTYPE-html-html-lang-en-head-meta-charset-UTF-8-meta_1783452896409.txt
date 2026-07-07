@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Merchant of Eloria</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Fixed Header for Player Stats -->
+    <header class="stats-header">
+        <div class="stat-item">
+            <span class="stat-label">Gold</span>
+            <span id="stat-gold" class="stat-value gold-text">100</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Day</span>
+            <span id="stat-day" class="stat-value">1</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Location</span>
+            <span id="stat-location" class="stat-value location-text">The Citadel of Light</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="game-container">
+        <!-- Navigation Tabs (Prepared for subsequent chunks) -->
+        <nav class="game-tabs">
+            <button class="tab-btn active" id="tab-travel">Travel</button>
+            <button class="tab-btn disabled" id="tab-market" disabled>Market (Locked)</button>
+        </nav>
+
+        <!-- Dynamic Content Screen -->
+        <section class="screen-content">
+            <div class="screen-title">World Map Navigation</div>
+            <p class="screen-subtitle">Select a destination to travel. Traveling costs 1 Day.</p>
+            
+            <!-- Travel Engine Interface -->
+            <div id="region-list" class="region-grid">
+                <!-- JavaScript will populate regions here dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Travel Overlay Transition Screen -->
+    <div id="travel-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <div class="spinner"></div>
+            <p id="overlay-text">Traveling through the realm...</p>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

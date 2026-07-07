@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "The Merchant of Eloria"
+version = "1.0.0"
+id = "artifacts/merchant-of-eloria"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18712
+
+[services.development]
+run = "pnpm --filter @workspace/merchant-of-eloria run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/merchant-of-eloria", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/merchant-of-eloria/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18712"
+BASE_PATH = "/"
