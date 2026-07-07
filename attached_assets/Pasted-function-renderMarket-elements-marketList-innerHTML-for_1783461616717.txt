@@ -1,0 +1,45 @@
+function renderMarket() {
+    elements.marketList.innerHTML = "";
+    
+    for (const item in window.playerInventory.cargo) {
+        const stockCount = window.playerInventory.cargo[item];
+        const prices = localMarketPrices[item] || { buy: 0, sell: 0 };
+        const isBooming = window.eventEngine.activeBoom.item === item;
+
+        // Dynamic State Gates
+        const hasEnoughGold = window.playerInventory.gold >= prices.buy;
+        const hasCargoSpace = window.playerInventory.getCurrentCargoCount() < window.playerInventory.maxCargoSpace;
+        const ownsItemToSell = stockCount > 0;
+
+        // Buy button is disabled if broke OR inventory hold is at capacity
+        const isBuyDisabled = !hasEnoughGold || !hasCargoSpace;
+        // Sell button is disabled if inventory balance is flat zero
+        const isSellDisabled = !ownsItemToSell;
+
+        const card = document.createElement("div");
+        card.className = "market-card";
+        card.innerHTML = `
+            <div class="market-info">
+                <span class="item-name">${item} ${isBooming ? '🔥 (BOOM)' : ''}</span>
+                <span class="item-stock">In Hold: ${stockCount}</span>
+            </div>
+            <div class="market-actions">
+                <button class="trade-btn buy" id="buy-${item.replace(/\s+/g, '')}" ${isBuyDisabled ? 'disabled' : ''}>
+                    Buy (${prices.buy}g)
+                </button>
+                <button class="trade-btn sell" id="sell-${item.replace(/\s+/g, '')}" ${isSellDisabled ? 'disabled' : ''}>
+                    Sell (${prices.sell}g)
+                </button>
+            </div>
+        `;
+        elements.marketList.appendChild(card);
+
+        // Only bind operational click interactions if the items are not locked out
+        if (!isBuyDisabled) {
+            document.getElementById(`buy-${item.replace(/\s+/g, '')}`).addEventListener("click", () => transactionItem(item, 'BUY'));
+        }
+        if (!isSellDisabled) {
+            document.getElementById(`sell-${item.replace(/\s+/g, '')}`).addEventListener("click", () => transactionItem(item, 'SELL'));
+        }
+    }
+}

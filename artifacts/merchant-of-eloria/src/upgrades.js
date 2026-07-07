@@ -35,9 +35,13 @@ window.upgradeEngine = {
             const currentLevel = playerUpgrades[key] || 0;
             const isMaxed = currentLevel >= def.maxLevel;
             const cost = this.getUpgradeCost(key, currentLevel);
+            
+            // Dynamic State Gate: Check for gold threshold constraints
+            const hasEnoughGold = window.playerInventory.gold >= cost;
+            const isButtonDisabled = isMaxed || !hasEnoughGold;
 
             const card = document.createElement("div");
-            card.className = "market-card"; // Re-uses clean layout styling structures
+            card.className = "market-card"; 
             
             card.innerHTML = `
                 <div class="market-info">
@@ -45,7 +49,7 @@ window.upgradeEngine = {
                     <span class="region-desc" style="margin-top: 4px; display:block;">${def.desc}</span>
                 </div>
                 <div class="market-actions">
-                    <button class="trade-btn buy" id="btn-up-${key}" ${isMaxed ? 'disabled style="background:#333; border:none; opacity:0.5;"' : ''}>
+                    <button class="trade-btn buy" id="btn-up-${key}" ${isButtonDisabled ? 'disabled' : ''}>
                         ${isMaxed ? 'MAXED' : `Buy (${cost}g)`}
                     </button>
                 </div>
@@ -53,7 +57,7 @@ window.upgradeEngine = {
 
             this.modalList.appendChild(card);
 
-            if (!isMaxed) {
+            if (!isButtonDisabled) {
                 document.getElementById(`btn-up-${key}`).addEventListener("click", () => this.purchaseUpgrade(key));
             }
         }
