@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Merchant of Eloria</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+    <!-- Fixed Header for Player Stats -->
+    <header class="stats-header">
+        <div class="stat-item">
+            <span class="stat-label">Gold</span>
+            <span id="stat-gold" class="stat-value gold-text">100</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Cargo</span>
+            <span id="stat-cargo" class="stat-value">0 / 15</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Day</span>
+            <span id="stat-day" class="stat-value">1</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Location</span>
+            <span id="stat-location" class="stat-value location-text">The Citadel of Light</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="game-container">
+        <!-- Navigation Tabs -->
+        <nav class="game-tabs">
+            <button class="tab-btn active" id="tab-travel">Travel</button>
+            <button class="tab-btn" id="tab-market">Market</button>
+        </nav>
+
+        <!-- Dynamic Content Screen Areas -->
+        <section class="screen-content">
+            
+            <!-- Travel Screen Section View -->
+            <div id="view-travel">
+                <div class="screen-title">World Map Navigation</div>
+                <p class="screen-subtitle">Select a destination to travel. Traveling costs 1 Day.</p>
+                <div id="region-list" class="region-grid"></div>
+            </div>
+
+            <!-- Market Screen Section View (Hidden by default) -->
+            <div id="view-market" class="hidden-view">
+                <div class="screen-title">Local Marketplace</div>
+                <p class="screen-subtitle">Prices are driven by local scarcity. Buy low, sell high.</p>
+                <div id="market-list" class="market-grid"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Travel Overlay Transition Screen -->
+    <div id="travel-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <div class="spinner"></div>
+            <p id="overlay-text">Traveling through the realm...</p>
+        </div>
+    </div>
+
+    <script src="/src/player.js"></script>
+    <script src="/src/market.js"></script>
+    <script src="/src/main.js"></script>
+</body>
+</html>

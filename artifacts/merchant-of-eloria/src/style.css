@@ -3,7 +3,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent; /* Removes default bright blue highlight boxes on mobile touch */
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -11,9 +11,9 @@ body {
     background-color: #121212;
     color: #e0e0e0;
     line-height: 1.5;
-    padding-top: 85px; /* Offset to keep content from sliding beneath the fixed header */
+    padding-top: 85px;
     padding-bottom: 20px;
-    user-select: none; /* Keeps UI text element selections clean during fast tapping clicks */
+    user-select: none;
 }
 
 /* --- FIXED STATS HEADER --- */
@@ -57,7 +57,7 @@ body {
 
 .location-text {
     color: #ffcc00;
-    max-width: 140px;
+    max-width: 110px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -66,7 +66,7 @@ body {
 
 /* --- MAIN CONTAINER --- */
 .game-container {
-    max-width: 500px; /* Locks structure width perfectly into a clean standard handheld frame container */
+    max-width: 500px;
     margin: 0 auto;
     padding: 0 15px;
 }
@@ -100,12 +100,11 @@ body {
     border: 1px solid #444444;
 }
 
-.tab-btn.disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
+/* --- SCREEN RENDERING CONTROLLERS --- */
+.hidden-view {
+    display: none !important;
 }
 
-/* --- SCREEN CONTENT --- */
 .screen-title {
     font-size: 1.3rem;
     font-weight: bold;
@@ -119,14 +118,14 @@ body {
     margin-bottom: 20px;
 }
 
-/* --- REGION GRID CARDS --- */
-.region-grid {
+/* --- REGION & MARKET GRID LAYOUTS --- */
+.region-grid, .market-grid {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-.region-card {
+.region-card, .market-card {
     background-color: #1e1e1e;
     border: 1px solid #2d2d2d;
     border-radius: 10px;
@@ -134,11 +133,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    cursor: pointer;
-    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-/* Instant-feedback touch compression visual cue */
 .region-card:active {
     transform: scale(0.97);
     background-color: #252525;
@@ -147,16 +144,15 @@ body {
 .region-card.current {
     border-color: #ffcc00;
     background-color: #221f15;
-    pointer-events: none; /* Prevents choosing target path logic on self-endpoint */
+    pointer-events: none;
 }
 
-.region-info {
+.region-info, .market-info {
     display: flex;
     flex-direction: column;
-    padding-right: 10px;
 }
 
-.region-name {
+.region-name, .item-name {
     font-size: 1.1rem;
     font-weight: bold;
     color: #ffffff;
@@ -172,6 +168,12 @@ body {
     margin-top: 2px;
 }
 
+.item-stock {
+    font-size: 0.8rem;
+    color: #00ffcc;
+    margin-top: 2px;
+}
+
 .travel-status-btn {
     background-color: #2a2a2a;
     color: #ffffff;
@@ -180,7 +182,6 @@ body {
     border-radius: 6px;
     font-size: 0.85rem;
     font-weight: bold;
-    white-space: nowrap;
 }
 
 .region-card.current .travel-status-btn {
@@ -189,7 +190,40 @@ body {
     border: none;
 }
 
-/* --- OVERLAY TRANSITION ANIMATION --- */
+/* --- MARKET ACTION CONTROLLERS --- */
+.market-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.trade-btn {
+    border: none;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+    min-width: 75px;
+    text-align: center;
+    transition: opacity 0.1s ease;
+}
+
+.trade-btn:active {
+    opacity: 0.7;
+}
+
+.trade-btn.buy {
+    background-color: #1b5e20;
+    border: 1px solid #2e7d32;
+}
+
+.trade-btn.sell {
+    background-color: #b71c1c;
+    border: 1px solid #c62828;
+}
+
+/* --- OVERLAY ANIMATIONS --- */
 .overlay {
     position: fixed;
     top: 0;

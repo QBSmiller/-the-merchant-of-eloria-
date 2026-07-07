@@ -20,6 +20,10 @@
             <span id="stat-gold" class="stat-value gold-text">100</span>
         </div>
         <div class="stat-item">
+            <span class="stat-label">Cargo</span>
+            <span id="stat-cargo" class="stat-value">0 / 15</span>
+        </div>
+        <div class="stat-item">
             <span class="stat-label">Day</span>
             <span id="stat-day" class="stat-value">1</span>
         </div>
@@ -31,21 +35,29 @@
 
     <!-- Main Content Area -->
     <main class="game-container">
-        <!-- Navigation Tabs (Prepared for subsequent chunks) -->
+        <!-- Navigation Tabs -->
         <nav class="game-tabs">
             <button class="tab-btn active" id="tab-travel">Travel</button>
-            <button class="tab-btn disabled" id="tab-market" disabled>Market (Locked)</button>
+            <button class="tab-btn" id="tab-market">Market</button>
         </nav>
 
-        <!-- Dynamic Content Screen -->
+        <!-- Dynamic Content Screen Areas -->
         <section class="screen-content">
-            <div class="screen-title">World Map Navigation</div>
-            <p class="screen-subtitle">Select a destination to travel. Traveling costs 1 Day.</p>
             
-            <!-- Travel Engine Interface -->
-            <div id="region-list" class="region-grid">
-                <!-- JavaScript will populate regions here dynamically -->
+            <!-- Travel Screen Section View -->
+            <div id="view-travel">
+                <div class="screen-title">World Map Navigation</div>
+                <p class="screen-subtitle">Select a destination to travel. Traveling costs 1 Day.</p>
+                <div id="region-list" class="region-grid"></div>
             </div>
+
+            <!-- Market Screen Section View (Hidden by default) -->
+            <div id="view-market" class="hidden-view">
+                <div class="screen-title">Local Marketplace</div>
+                <p class="screen-subtitle">Prices are driven by local scarcity. Buy low, sell high.</p>
+                <div id="market-list" class="market-grid"></div>
+            </div>
+
         </section>
     </main>
 
@@ -57,6 +69,8 @@
         </div>
     </div>
 
-    <script type="module" src="/src/main.js"></script>
+    <script src="/src/player.js"></script>
+    <script src="/src/market.js"></script>
+    <script src="/src/main.js"></script>
 </body>
 </html>
