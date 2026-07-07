@@ -1,4 +1,4 @@
-/* --- RESET & BASE CONFIG --- */
+/* --- RESET & MOBILE OPTIMIZATION CONFIG --- */
 * {
     margin: 0;
     padding: 0;
@@ -10,10 +10,11 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background-color: #121212;
     color: #e0e0e0;
-    line-height: 1.5;
+    line-height: 1.4;
     padding-top: 85px;
-    padding-bottom: 20px;
+    padding-bottom: 150px; /* Enhanced baseline buffer to secure banner clearance space */
     user-select: none;
+    overflow-x: hidden;
 }
 
 /* --- FIXED STATS HEADER --- */
@@ -36,39 +37,36 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex: 1;
+    min-width: 0; /* Forces internal scaling containment wrappers */
 }
 
 .stat-label {
-    font-size: 0.75rem;
+    font-size: 0.65rem;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     color: #888888;
     margin-bottom: 2px;
 }
 
 .stat-value {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: bold;
-}
-
-.gold-text {
-    color: #00ffcc;
-}
-
-.location-text {
-    color: #ffcc00;
-    max-width: 110px;
+    width: 100%;
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: center;
+    text-overflow: ellipsis; /* Total string safety protection catch */
 }
+
+.gold-text { color: #00ffcc; }
+.location-text { color: #ffcc00; }
 
 /* --- MAIN CONTAINER --- */
 .game-container {
     max-width: 500px;
     margin: 0 auto;
-    padding: 0 15px;
+    padding: 0 12px;
 }
 
 /* --- NAVIGATION TABS --- */
@@ -77,7 +75,7 @@ body {
     background-color: #1a1a1a;
     border-radius: 8px;
     padding: 4px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     border: 1px solid #2d2d2d;
 }
 
@@ -86,12 +84,11 @@ body {
     background: none;
     border: none;
     color: #888888;
-    padding: 10px 0;
-    font-size: 0.95rem;
+    padding: 12px 0;
+    font-size: 0.9rem;
     font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .tab-btn.active {
@@ -100,45 +97,38 @@ body {
     border: 1px solid #444444;
 }
 
-/* --- SCREEN RENDERING CONTROLLERS --- */
-.hidden-view {
-    display: none !important;
-}
+/* --- VIEW MODIFIER UTILITIES --- */
+.hidden-view { display: none !important; }
 
 .screen-title {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: bold;
     margin-bottom: 4px;
     color: #ffffff;
 }
 
 .screen-subtitle {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #aaa;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
-/* --- REGION & MARKET GRID LAYOUTS --- */
+/* --- ADAPTIVE ITEM CARD GRIDS --- */
 .region-grid, .market-grid {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .region-card, .market-card {
     background-color: #1e1e1e;
     border: 1px solid #2d2d2d;
     border-radius: 10px;
-    padding: 16px;
+    padding: 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: transform 0.15s ease, background-color 0.15s ease;
-}
-
-.region-card:active {
-    transform: scale(0.97);
-    background-color: #252525;
+    gap: 10px;
 }
 
 .region-card.current {
@@ -150,38 +140,44 @@ body {
 .region-info, .market-info {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-width: 0;
 }
 
 .region-name, .item-name {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: bold;
     color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.region-card.current .region-name {
-    color: #ffcc00;
-}
+.region-card.current .region-name { color: #ffcc00; }
 
 .region-desc {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: #888888;
     margin-top: 2px;
+    word-wrap: break-word;
 }
 
 .item-stock {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: #00ffcc;
     margin-top: 2px;
 }
 
+/* --- TRANSACTION CONTROL INTERFACES --- */
 .travel-status-btn {
     background-color: #2a2a2a;
     color: #ffffff;
     border: 1px solid #444444;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: 6px;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: bold;
+    flex-shrink: 0;
 }
 
 .region-card.current .travel-status-btn {
@@ -190,71 +186,64 @@ body {
     border: none;
 }
 
-/* --- MARKET ACTION CONTROLLERS --- */
 .market-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 .trade-btn {
     border: none;
-    padding: 10px 14px;
-    font-size: 0.85rem;
+    padding: 10px 12px;
+    font-size: 0.8rem;
     font-weight: bold;
     border-radius: 6px;
     color: #ffffff;
-    cursor: pointer;
-    min-width: 75px;
+    min-width: 72px;
     text-align: center;
-    transition: opacity 0.1s ease;
 }
 
-.trade-btn:active {
-    opacity: 0.7;
+.trade-btn.buy { background-color: #1b5e20; border: 1px solid #2e7d32; }
+.trade-btn.sell { background-color: #b71c1c; border: 1px solid #c62828; }
+
+.danger-reset-btn {
+    margin-top: 30px;
+    background-color: #221111;
+    color: #ff5555;
+    border: 1px solid #552222;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    font-weight: bold;
+    font-size: 0.85rem;
 }
 
-.trade-btn.buy {
-    background-color: #1b5e20;
-    border: 1px solid #2e7d32;
-}
-
-.trade-btn.sell {
-    background-color: #b71c1c;
-    border: 1px solid #c62828;
-}
-
-/* --- OVERLAY ANIMATIONS --- */
+/* --- OVERLAY CORE STRUCTURES --- */
 .overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(18, 18, 18, 0.95);
+    background-color: rgba(18, 18, 18, 0.96);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 2000;
     opacity: 1;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
+    padding: 15px;
 }
 
-.overlay.hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.overlay-content {
-    text-align: center;
-}
+.overlay.hidden { opacity: 0; pointer-events: none; }
 
 .spinner {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border: 4px solid #2d2d2d;
     border-top: 4px solid #ffcc00;
     border-radius: 50%;
-    margin: 0 auto 15px auto;
+    margin: 0 auto 12px auto;
     animation: spin 0.8s linear infinite;
 }
 
@@ -263,65 +252,99 @@ body {
     100% { transform: rotate(360deg); }
 }
 
-#overlay-text {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #ffffff;
+/* --- MONETIZATION VIEW STYLING LAYOUTS --- */
+.ad-z-index { z-index: 3000 !important; }
+
+.sticky-banner-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 54px;
+    background-color: #1a1a1a;
+    border-top: 2px solid #333333;
+    z-index: 1500;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-/* --- ENCOUNTER MODAL SYSTEM --- */
+.banner-ad-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    padding: 0 10px;
+}
+
+.ad-tag {
+    background-color: #ffcc00;
+    color: #121212;
+    font-weight: bold;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+}
+
+.ad-text { color: #cccccc; font-weight: 500; text-align: center; }
+
+.interstitial-box {
+    background-color: #1a1a1a;
+    border: 2px solid #444;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 360px;
+    padding: 20px;
+    text-align: center;
+}
+
+.ad-sponsor-label {
+    font-size: 0.65rem;
+    color: #666666;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.interstitial-media-mock {
+    background: linear-gradient(135deg, #2c1a4d 0%, #110726 100%);
+    border: 1px solid #4a2d80;
+    border-radius: 8px;
+    padding: 30px 15px;
+    margin-bottom: 20px;
+}
+
+.mock-logo { font-size: 3rem; margin-bottom: 10px; }
+.interstitial-media-mock h3 { color: #ffffff; margin-bottom: 5px; font-size: 1.2rem; }
+.interstitial-media-mock p { color: #b59fdb; font-size: 0.85rem; }
+
+.close-ad-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #2d2d2d;
+    color: #888888;
+    border: 1px solid #444;
+    font-size: 0.9rem;
+}
+
+/* --- MODAL SCALE ANIMATIONS --- */
 .event-card {
     background-color: #1e1e1e;
     border: 2px solid #3d3d3d;
     border-radius: 14px;
-    padding: 24px;
-    width: 90%;
-    max-width: 400px;
+    padding: 20px;
+    width: 100%;
+    max-width: 380px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
     text-align: center;
-    animation: modalScaleIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    animation: modalScaleIn 0.2s ease-out forwards;
 }
 
 @keyframes modalScaleIn {
-    from { transform: scale(0.85); opacity: 0; }
+    from { transform: scale(0.9); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
 }
 
-.event-title {
-    font-size: 1.4rem;
-    font-weight: bold;
-    color: #ffcc00;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.event-desc {
-    font-size: 0.95rem;
-    color: #cccccc;
-    line-height: 1.45;
-    margin-bottom: 22px;
-}
-
-.event-choices {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.choice-btn {
-    background-color: #2a2a2a;
-    color: #ffffff;
-    border: 1px solid #444444;
-    padding: 14px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.1s ease, border-color 0.1s ease;
-}
-
-.choice-btn:active {
-    background-color: #3a3a3a;
-    border-color: #ffcc00;
-}
+.event-title { font-size: 1.25rem; font-weight: bold; color: #ffcc00; margin-bottom: 8px; }
+.event-desc { font-size: 0.85rem; color: #cccccc; line-height: 1.4; margin-bottom: 16px; }
+.event-choices { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn { background-color: #2a2a2a; color: #ffffff; border: 1px solid #444444; padding: 12px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; cursor: pointer; }

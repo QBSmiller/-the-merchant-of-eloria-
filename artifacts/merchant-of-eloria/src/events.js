@@ -26,7 +26,8 @@ window.eventEngine = {
             const selectedType = eventTypes[Math.floor(Math.random() * eventTypes.length)];
             this.triggerEvent(selectedType, destination);
         } else {
-            this.onResolveCallback();
+            // No encounter triggered: pass structural state control straight out to the 5-trip tracker evaluator
+            window.adEngine.evaluateTripMonetization(false, this.onResolveCallback);
         }
     },
 
@@ -46,7 +47,7 @@ window.eventEngine = {
             this.activeBoom.item = chosenItem;
             this.activeBoom.daysLeft = 3;
             this.title.textContent = "📈 Market Speculation";
-            this.desc.textContent = `Word reaches you that a critical supply shortage has occurred. Global demand for [${chosenItem}] has skyrocketed! Prices will scale up massively for the next 3 days!`;
+            this.desc.textContent = `Word reaches you that global demand for [${chosenItem}] has skyrocketed! Prices will scale up massively for 3 days!`;
             this.addChoice("Proceed to Market", () => this.closeModal());
         } 
         else if (type === "CARGO") {
@@ -56,9 +57,9 @@ window.eventEngine = {
             
             if (window.playerInventory.getCurrentCargoCount() < window.playerInventory.maxCargoSpace) {
                 window.playerInventory.cargo[foundItem] += 1;
-                this.desc.textContent = `You stumble across an overturned transport wagon. Rifling through the broken crates, you manage to salvage 1x [${foundItem}] and secure it safely into your inventory hold!`;
+                this.desc.textContent = `You manage to salvage 1x [${foundItem}] and secure it safely into your inventory hold!`;
             } else {
-                this.desc.textContent = `You spot an abandoned crate containing rare supplies, but your cargo inventory hold is completely full! You are forced to leave the salvage behind.`;
+                this.desc.textContent = `You spot an abandoned crate containing rare supplies, but your cargo inventory hold is completely full!`;
             }
             this.addChoice("Continue Journey", () => this.closeModal());
         }
@@ -68,16 +69,15 @@ window.eventEngine = {
         if (action === "PAY") {
             window.playerInventory.gold = Math.max(0, window.playerInventory.gold - 30);
             alert("You hand over the coin. The bandits mock you but step aside.");
-            window.upgradeEngine.saveGameData(); // Save mutations instantly
+            window.upgradeEngine.saveGameData();
             this.closeModal();
         } 
         else if (action === "FLEE") {
-            // DYNAMIC INTELLIGENT HOOK: Read mercenary guard levels to boost base 60% fleeing check odds (+15% per tier)
             const guardLevel = window.playerInventory.upgrades.guards || 0;
             const finalizedEscapeChance = Math.min(0.95, 0.60 + (guardLevel * 0.15));
 
             if (Math.random() < finalizedEscapeChance) {
-                alert(`Flee success! ${guardLevel > 0 ? 'Your guards protected your carriage flank, letting you' : 'You'} whipped your mount forward and escaped unharmed!`);
+                alert("Flee success! You whipped your mount forward and escaped unharmed!");
                 this.closeModal();
             } else {
                 window.playerInventory.gold = Math.max(0, window.playerInventory.gold - 15);
@@ -89,8 +89,8 @@ window.eventEngine = {
                         break;
                     }
                 }
-                alert(`Caught! The bandits run you down, roughing you up for 15 Gold and stealing 1x [${itemStolen}] from your inventory bags before leaving.`);
-                window.upgradeEngine.saveGameData(); // Save mutations instantly
+                alert(`Caught! The bandits run you down, roughing you up for 15 Gold and stealing 1x [${itemStolen}] from your hold.`);
+                window.upgradeEngine.saveGameData();
                 this.closeModal();
             }
         }
@@ -106,6 +106,7 @@ window.eventEngine = {
 
     closeModal() {
         this.modal.classList.add("hidden");
-        this.onResolveCallback();
+        // Force the immediate presentation of monetization breaks directly following combat clear resolution hooks
+        window.adEngine.evaluateTripMonetization(true, this.onResolveCallback);
     }
 };

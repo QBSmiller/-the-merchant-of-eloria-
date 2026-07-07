@@ -53,7 +53,7 @@
                 <p class="screen-subtitle">Invest gold into scaling your mercantile operations across borders.</p>
                 <div id="upgrades-list" class="market-grid"></div>
                 
-                <button id="btn-reset-game" style="margin-top: 40px; background-color: #221111; color: #ff5555; border: 1px solid #552222; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; font-size: 0.85rem;">
+                <button id="btn-reset-game" class="danger-reset-btn">
                     ⚠️ Wipe Saved Profile Data
                 </button>
             </div>
@@ -76,10 +76,27 @@
         </div>
     </div>
 
+    <div id="interstitial-ad" class="overlay hidden ad-z-index">
+        <div class="interstitial-box">
+            <div class="ad-sponsor-label">SPONSORED MEDIA ADVERTISEMENT</div>
+            <div class="interstitial-media-mock">
+                <div class="mock-logo">⚔️</div>
+                <h3>Raid of Kingdoms</h3>
+                <p>Play now for free on iOS & Android!</p>
+            </div>
+            <button id="btn-close-interstitial" class="choice-btn close-ad-btn" disabled>
+                Skipping available in 3s...
+            </button>
+        </div>
+    </div>
+
+    <div id="banner-ad" class="sticky-banner-container"></div>
+
     <script src="/src/player.js"></script>
     <script src="/src/market.js"></script>
     <script src="/src/events.js"></script>
     <script src="/src/upgrades.js"></script>
+    <script src="/src/ads.js"></script>
     <script src="/src/main.js"></script>
 </body>
 </html>

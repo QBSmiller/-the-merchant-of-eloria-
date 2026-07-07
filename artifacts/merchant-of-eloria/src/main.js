@@ -21,13 +21,12 @@ const elements = {
     overlayText: document.getElementById("overlay-text"),
     tabTravel: document.getElementById("tab-travel"),
     tabMarket: document.getElementById("tab-market"),
-    tabUpgrades: document.getElementById("tab-upgrades"), // Expanded selector
+    tabUpgrades: document.getElementById("tab-upgrades"),
     viewTravel: document.getElementById("view-travel"),
     viewMarket: document.getElementById("view-market"),
-    viewUpgrades: document.getElementById("view-upgrades") // Expanded selector
+    viewUpgrades: document.getElementById("view-upgrades")
 };
 
-// Expose update metrics onto global layout loops for easy bridge calling access
 window.mainEngine = {
     updateHUD() {
         elements.gold.textContent = window.playerInventory.gold;
@@ -91,12 +90,12 @@ function transactionItem(itemName, mode) {
 
     if (mode === 'BUY') {
         if (window.playerInventory.gold < priceSet.buy) return alert("Not enough gold!");
-        if (window.playerInventory.getCurrentCargoCount() >= window.playerInventory.maxCargoSpace) return alert("Cargo hold is completely full!");
+        if (window.playerInventory.getCurrentCargoCount() >= window.playerInventory.maxCargoSpace) return alert("Cargo hold is full!");
 
         window.playerInventory.gold -= priceSet.buy;
         window.playerInventory.cargo[itemName] += 1;
     } else if (mode === 'SELL') {
-        if (window.playerInventory.cargo[itemName] <= 0) return alert("You don't have this item to sell!");
+        if (window.playerInventory.cargo[itemName] <= 0) return alert("You don't have this item!");
 
         window.playerInventory.gold += priceSet.sell;
         window.playerInventory.cargo[itemName] -= 1;
@@ -104,27 +103,25 @@ function transactionItem(itemName, mode) {
 
     window.mainEngine.updateHUD();
     renderMarket();
-    window.upgradeEngine.saveGameData(); // Auto-save modifications
+    window.upgradeEngine.saveGameData();
 }
 
 function handleTravel(destination) {
     elements.overlayText.textContent = `Navigating toward ${destination}...`;
     elements.overlay.classList.remove("hidden");
 
-    // DYNAMIC INTELLIGENT HOOK: Reduce mobile rendering delays based on boot level tier speed settings
     const bootsLevel = window.playerInventory.upgrades.boots || 0;
     const transitionDelay = Math.max(450, 1200 - (bootsLevel * 250));
 
     setTimeout(() => {
+        // Evaluate random environmental encounters
         window.eventEngine.rollForEncounter(destination, () => {
+            // Execution callback loop runs after any ad checks finalize
             window.playerInventory.location = destination;
 
-            // DYNAMIC INTELLIGENT HOOK: 25% chance per boot upgrade level to prevent spending a day resource tick
             const freeTravelChance = bootsLevel * 0.25;
             if (Math.random() >= freeTravelChance) {
                 window.playerInventory.day += 1;
-            } else {
-                console.log("Enchanted Boots trait activated! Travel Day preserved.");
             }
 
             localMarketPrices = window.marketEngine.generateRegionalMarket(destination);
@@ -140,7 +137,7 @@ function handleTravel(destination) {
             window.mainEngine.updateHUD();
             renderRegions();
             renderMarket();
-            window.upgradeEngine.saveGameData(); // Save final travel results state automatically
+            window.upgradeEngine.saveGameData();
 
             elements.overlay.classList.add("hidden");
         });
@@ -148,7 +145,6 @@ function handleTravel(destination) {
 }
 
 function switchTab(targetView) {
-    // Flush activation vectors clean across layout groups
     elements.tabTravel.classList.remove("active");
     elements.tabMarket.classList.remove("active");
     elements.tabUpgrades.classList.remove("active");
@@ -156,7 +152,6 @@ function switchTab(targetView) {
     elements.viewMarket.classList.add("hidden-view");
     elements.viewUpgrades.classList.add("hidden-view");
 
-    // Route target visibility selection tags explicit paths
     if (targetView === 'TRAVEL') {
         elements.tabTravel.classList.add("active");
         elements.viewTravel.classList.remove("hidden-view");
@@ -166,20 +161,18 @@ function switchTab(targetView) {
     } else if (targetView === 'UPGRADES') {
         elements.tabUpgrades.classList.add("active");
         elements.viewUpgrades.classList.remove("hidden-view");
-        window.upgradeEngine.renderUpgradesList(); // Ensure values draw accurately
+        window.upgradeEngine.renderUpgradesList();
     }
 }
 
 function initGame() {
     window.eventEngine.init();
     window.upgradeEngine.init();
+    window.adEngine.init(); // Launch base advertising layers
 
-    // Check if an existing save file exists in the user's browser storage
     const hasSave = window.upgradeEngine.loadGameData();
-    if (hasSave) {
-        console.log("Welcome back, Merchant. Profile loaded successfully.");
-    } else {
-        console.log("No profile detected. Initiating new career trajectory.");
+    if (!hasSave) {
+        console.log("Initiating fresh merchant career trajectory.");
     }
 
     localMarketPrices = window.marketEngine.generateRegionalMarket(window.playerInventory.location);
