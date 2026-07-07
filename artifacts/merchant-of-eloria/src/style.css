@@ -351,12 +351,9 @@ body {
 
 /* --- HANDBOOK TUTORIAL SYSTEM OVERLAYS --- */
 .help-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
     width: 28px;
     height: 28px;
+    flex-shrink: 0;
     background-color: #2a2a2a;
     border: 1px solid #444444;
     color: #ffcc00;
