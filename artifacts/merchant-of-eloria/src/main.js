@@ -67,11 +67,14 @@ function renderMarket() {
         const stockCount = window.playerInventory.cargo[item];
         const prices = localMarketPrices[item] || { buy: 0, sell: 0 };
         
+        // Append a warning flag in the market display view if the item is experiencing a Market Boom
+        const isBooming = window.eventEngine.activeBoom.item === item;
+
         const card = document.createElement("div");
         card.className = "market-card";
         card.innerHTML = `
             <div class="market-info">
-                <span class="item-name">${item}</span>
+                <span class="item-name">${item} ${isBooming ? '🔥 (BOOM)' : ''}</span>
                 <span class="item-stock">In Hold: ${stockCount}</span>
             </div>
             <div class="market-actions">
@@ -82,56 +85,63 @@ function renderMarket() {
         
         elements.marketList.appendChild(card);
 
-        // Bind interactive buying/selling transaction loops
         document.getElementById(`buy-${item.replace(/\s+/g, '')}`).addEventListener("click", () => transactionItem(item, 'BUY'));
         document.getElementById(`sell-${item.replace(/\s+/g, '')}`).addEventListener("click", () => transactionItem(item, 'SELL'));
     }
 }
 
-// --- BUY & SELL TRANSACTION HANDLER MOCK ---
+// --- BUY & SELL TRANSACTION HANDLER ---
 function transactionItem(itemName, mode) {
     const priceSet = localMarketPrices[itemName];
     if (!priceSet) return;
 
     if (mode === 'BUY') {
-        // Validation boundary rule checks
         if (window.playerInventory.gold < priceSet.buy) return alert("Not enough gold!");
         if (window.playerInventory.getCurrentCargoCount() >= window.playerInventory.maxCargoSpace) return alert("Cargo hold is completely full!");
 
-        // Execute modifications
         window.playerInventory.gold -= priceSet.buy;
         window.playerInventory.cargo[itemName] += 1;
     } else if (mode === 'SELL') {
-        // Validation boundary rule checks
         if (window.playerInventory.cargo[itemName] <= 0) return alert("You don't have this item to sell!");
 
-        // Execute modifications
         window.playerInventory.gold += priceSet.sell;
         window.playerInventory.cargo[itemName] -= 1;
     }
 
-    // Refresh rendering outputs to stay synchronous
     updateHUD();
     renderMarket();
 }
 
-// --- MOVEMENT ENGINE TRANSITION CONTROLLER ---
+// --- INTERCEPTIVE TRAVEL ROUTER LOOP ---
 function handleTravel(destination) {
     elements.overlayText.textContent = `Navigating toward ${destination}...`;
     elements.overlay.classList.remove("hidden");
 
     setTimeout(() => {
-        window.playerInventory.location = destination;
-        window.playerInventory.day += 1;
+        // Run mutation engine calculation gates
+        window.eventEngine.rollForEncounter(destination, () => {
+            // This completion callback executes after any triggered event modal closes safely
+            window.playerInventory.location = destination;
+            window.playerInventory.day += 1;
 
-        // Force eco model computations to reset inside target territory
-        localMarketPrices = window.marketEngine.generateRegionalMarket(destination);
+            // Generate structural base economy arrays
+            localMarketPrices = window.marketEngine.generateRegionalMarket(destination);
 
-        updateHUD();
-        renderRegions();
-        renderMarket();
+            // Intercept pricing layout variables if an economic Market Boom is currently active
+            if (window.eventEngine.activeBoom.item) {
+                const boomItem = window.eventEngine.activeBoom.item;
+                if (localMarketPrices[boomItem]) {
+                    localMarketPrices[boomItem].buy = Math.round(localMarketPrices[boomItem].buy * 2.5);
+                    localMarketPrices[boomItem].sell = Math.round(localMarketPrices[boomItem].sell * 2.5);
+                }
+            }
 
-        elements.overlay.classList.add("hidden");
+            updateHUD();
+            renderRegions();
+            renderMarket();
+
+            elements.overlay.classList.add("hidden");
+        });
     }, 1200);
 }
 
@@ -152,10 +162,9 @@ function switchTab(targetView) {
 
 // --- ENGINE INITIALIZATION ENTRY BOOTSTRAP ---
 function initGame() {
-    // Generate base economy numbers for baseline city starting point
+    window.eventEngine.init(); // Mount encounter interaction element selectors
     localMarketPrices = window.marketEngine.generateRegionalMarket(window.playerInventory.location);
     
-    // Wire tab tap elements explicitly
     elements.tabTravel.addEventListener("click", () => switchTab('TRAVEL'));
     elements.tabMarket.addEventListener("click", () => switchTab('MARKET'));
 

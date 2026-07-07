@@ -268,3 +268,60 @@ body {
     font-weight: 500;
     color: #ffffff;
 }
+
+/* --- ENCOUNTER MODAL SYSTEM --- */
+.event-card {
+    background-color: #1e1e1e;
+    border: 2px solid #3d3d3d;
+    border-radius: 14px;
+    padding: 24px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    animation: modalScaleIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes modalScaleIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.event-title {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #ffcc00;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.event-desc {
+    font-size: 0.95rem;
+    color: #cccccc;
+    line-height: 1.45;
+    margin-bottom: 22px;
+}
+
+.event-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.choice-btn {
+    background-color: #2a2a2a;
+    color: #ffffff;
+    border: 1px solid #444444;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.choice-btn:active {
+    background-color: #3a3a3a;
+    border-color: #ffcc00;
+}
