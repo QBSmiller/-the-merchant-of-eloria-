@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Merchant of Eloria</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+    <header class="stats-header">
+        <div class="stat-item">
+            <span class="stat-label">Gold</span>
+            <span id="stat-gold" class="stat-value gold-text">100</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Cargo</span>
+            <span id="stat-cargo" class="stat-value">0 / 15</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Day</span>
+            <span id="stat-day" class="stat-value">1</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Location</span>
+            <span id="stat-location" class="stat-value location-text">The Citadel of Light</span>
+        </div>
+    </header>
+
+    <main class="game-container">
+        <nav class="game-tabs">
+            <button class="tab-btn active" id="tab-travel">Travel</button>
+            <button class="tab-btn" id="tab-market">Market</button>
+            <button class="tab-btn" id="tab-upgrades">Upgrades</button>
+        </nav>
+
+        <section class="screen-content">
+            
+            <div id="view-travel">
+                <div class="screen-title">World Map Navigation</div>
+                <p class="screen-subtitle">Select a destination to travel. Traveling costs 1 Day.</p>
+                <div id="region-list" class="region-grid"></div>
+            </div>
+
+            <div id="view-market" class="hidden-view">
+                <div class="screen-title">Local Marketplace</div>
+                <p class="screen-subtitle">Prices are driven by local scarcity. Buy low, sell high.</p>
+                <div id="market-list" class="market-grid"></div>
+            </div>
+
+            <div id="view-upgrades" class="hidden-view">
+                <div class="screen-title">Caravan Workshop</div>
+                <p class="screen-subtitle">Invest gold into scaling your mercantile operations across borders.</p>
+                <div id="upgrades-list" class="market-grid"></div>
+                
+                <button id="btn-reset-game" style="margin-top: 40px; background-color: #221111; color: #ff5555; border: 1px solid #552222; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; font-size: 0.85rem;">
+                    ⚠️ Wipe Saved Profile Data
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <div id="travel-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <div class="spinner"></div>
+            <p id="overlay-text">Traveling through the realm...</p>
+        </div>
+    </div>
+
+    <div id="event-modal" class="overlay hidden">
+        <div class="event-card">
+            <div id="event-title" class="event-title">Encounter!</div>
+            <p id="event-desc" class="event-desc">Loading event parameters...</p>
+            <div id="event-choices" class="event-choices"></div>
+        </div>
+    </div>
+
+    <script src="/src/player.js"></script>
+    <script src="/src/market.js"></script>
+    <script src="/src/events.js"></script>
+    <script src="/src/upgrades.js"></script>
+    <script src="/src/main.js"></script>
+</body>
+</html>

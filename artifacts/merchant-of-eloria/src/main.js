@@ -1,4 +1,3 @@
-// --- REGIONAL MAP DATA DEFINITIONS ---
 const worldData = {
     regions: [
         { name: "The Citadel of Light", desc: "Lush capital territory, central trading hub." },
@@ -9,10 +8,8 @@ const worldData = {
     ]
 };
 
-// --- RUNTIME TRANSACTION STATE STORAGE ---
 let localMarketPrices = {};
 
-// --- CACHED ELEMENT QUERY SELECTORS ---
 const elements = {
     gold: document.getElementById("stat-gold"),
     cargo: document.getElementById("stat-cargo"),
@@ -24,19 +21,22 @@ const elements = {
     overlayText: document.getElementById("overlay-text"),
     tabTravel: document.getElementById("tab-travel"),
     tabMarket: document.getElementById("tab-market"),
+    tabUpgrades: document.getElementById("tab-upgrades"), // Expanded selector
     viewTravel: document.getElementById("view-travel"),
-    viewMarket: document.getElementById("view-market")
+    viewMarket: document.getElementById("view-market"),
+    viewUpgrades: document.getElementById("view-upgrades") // Expanded selector
 };
 
-// --- ENGINE HUD SYNC REFRESH LOOP ---
-function updateHUD() {
-    elements.gold.textContent = window.playerInventory.gold;
-    elements.day.textContent = window.playerInventory.day;
-    elements.location.textContent = window.playerInventory.location;
-    elements.cargo.textContent = `${window.playerInventory.getCurrentCargoCount()} / ${window.playerInventory.maxCargoSpace}`;
-}
+// Expose update metrics onto global layout loops for easy bridge calling access
+window.mainEngine = {
+    updateHUD() {
+        elements.gold.textContent = window.playerInventory.gold;
+        elements.day.textContent = window.playerInventory.day;
+        elements.location.textContent = window.playerInventory.location;
+        elements.cargo.textContent = `${window.playerInventory.getCurrentCargoCount()} / ${window.playerInventory.maxCargoSpace}`;
+    }
+};
 
-// --- WORLD MAP VIEW GENERATOR ---
 function renderRegions() {
     elements.regionList.innerHTML = "";
     worldData.regions.forEach(region => {
@@ -59,15 +59,11 @@ function renderRegions() {
     });
 }
 
-// --- MARKET RENDER INTERFACE ENGINE ---
 function renderMarket() {
     elements.marketList.innerHTML = "";
-    
     for (const item in window.playerInventory.cargo) {
         const stockCount = window.playerInventory.cargo[item];
         const prices = localMarketPrices[item] || { buy: 0, sell: 0 };
-        
-        // Append a warning flag in the market display view if the item is experiencing a Market Boom
         const isBooming = window.eventEngine.activeBoom.item === item;
 
         const card = document.createElement("div");
@@ -82,7 +78,6 @@ function renderMarket() {
                 <button class="trade-btn sell" id="sell-${item.replace(/\s+/g, '')}">Sell (${prices.sell}g)</button>
             </div>
         `;
-        
         elements.marketList.appendChild(card);
 
         document.getElementById(`buy-${item.replace(/\s+/g, '')}`).addEventListener("click", () => transactionItem(item, 'BUY'));
@@ -90,7 +85,6 @@ function renderMarket() {
     }
 }
 
-// --- BUY & SELL TRANSACTION HANDLER ---
 function transactionItem(itemName, mode) {
     const priceSet = localMarketPrices[itemName];
     if (!priceSet) return;
@@ -108,26 +102,33 @@ function transactionItem(itemName, mode) {
         window.playerInventory.cargo[itemName] -= 1;
     }
 
-    updateHUD();
+    window.mainEngine.updateHUD();
     renderMarket();
+    window.upgradeEngine.saveGameData(); // Auto-save modifications
 }
 
-// --- INTERCEPTIVE TRAVEL ROUTER LOOP ---
 function handleTravel(destination) {
     elements.overlayText.textContent = `Navigating toward ${destination}...`;
     elements.overlay.classList.remove("hidden");
 
-    setTimeout(() => {
-        // Run mutation engine calculation gates
-        window.eventEngine.rollForEncounter(destination, () => {
-            // This completion callback executes after any triggered event modal closes safely
-            window.playerInventory.location = destination;
-            window.playerInventory.day += 1;
+    // DYNAMIC INTELLIGENT HOOK: Reduce mobile rendering delays based on boot level tier speed settings
+    const bootsLevel = window.playerInventory.upgrades.boots || 0;
+    const transitionDelay = Math.max(450, 1200 - (bootsLevel * 250));
 
-            // Generate structural base economy arrays
+    setTimeout(() => {
+        window.eventEngine.rollForEncounter(destination, () => {
+            window.playerInventory.location = destination;
+
+            // DYNAMIC INTELLIGENT HOOK: 25% chance per boot upgrade level to prevent spending a day resource tick
+            const freeTravelChance = bootsLevel * 0.25;
+            if (Math.random() >= freeTravelChance) {
+                window.playerInventory.day += 1;
+            } else {
+                console.log("Enchanted Boots trait activated! Travel Day preserved.");
+            }
+
             localMarketPrices = window.marketEngine.generateRegionalMarket(destination);
 
-            // Intercept pricing layout variables if an economic Market Boom is currently active
             if (window.eventEngine.activeBoom.item) {
                 const boomItem = window.eventEngine.activeBoom.item;
                 if (localMarketPrices[boomItem]) {
@@ -136,39 +137,58 @@ function handleTravel(destination) {
                 }
             }
 
-            updateHUD();
+            window.mainEngine.updateHUD();
             renderRegions();
             renderMarket();
+            window.upgradeEngine.saveGameData(); // Save final travel results state automatically
 
             elements.overlay.classList.add("hidden");
         });
-    }, 1200);
+    }, transitionDelay);
 }
 
-// --- PANEL SWITCH VIEW LINKERS ---
 function switchTab(targetView) {
+    // Flush activation vectors clean across layout groups
+    elements.tabTravel.classList.remove("active");
+    elements.tabMarket.classList.remove("active");
+    elements.tabUpgrades.classList.remove("active");
+    elements.viewTravel.classList.add("hidden-view");
+    elements.viewMarket.classList.add("hidden-view");
+    elements.viewUpgrades.classList.add("hidden-view");
+
+    // Route target visibility selection tags explicit paths
     if (targetView === 'TRAVEL') {
         elements.tabTravel.classList.add("active");
-        elements.tabMarket.classList.remove("active");
         elements.viewTravel.classList.remove("hidden-view");
-        elements.viewMarket.classList.add("hidden-view");
-    } else {
-        elements.tabTravel.classList.remove("active");
+    } else if (targetView === 'MARKET') {
         elements.tabMarket.classList.add("active");
-        elements.viewTravel.classList.add("hidden-view");
         elements.viewMarket.classList.remove("hidden-view");
+    } else if (targetView === 'UPGRADES') {
+        elements.tabUpgrades.classList.add("active");
+        elements.viewUpgrades.classList.remove("hidden-view");
+        window.upgradeEngine.renderUpgradesList(); // Ensure values draw accurately
     }
 }
 
-// --- ENGINE INITIALIZATION ENTRY BOOTSTRAP ---
 function initGame() {
-    window.eventEngine.init(); // Mount encounter interaction element selectors
+    window.eventEngine.init();
+    window.upgradeEngine.init();
+
+    // Check if an existing save file exists in the user's browser storage
+    const hasSave = window.upgradeEngine.loadGameData();
+    if (hasSave) {
+        console.log("Welcome back, Merchant. Profile loaded successfully.");
+    } else {
+        console.log("No profile detected. Initiating new career trajectory.");
+    }
+
     localMarketPrices = window.marketEngine.generateRegionalMarket(window.playerInventory.location);
     
     elements.tabTravel.addEventListener("click", () => switchTab('TRAVEL'));
     elements.tabMarket.addEventListener("click", () => switchTab('MARKET'));
+    elements.tabUpgrades.addEventListener("click", () => switchTab('UPGRADES'));
 
-    updateHUD();
+    window.mainEngine.updateHUD();
     renderRegions();
     renderMarket();
 }

@@ -4,7 +4,6 @@ window.playerInventory = {
     day: 1,
     location: "The Citadel of Light",
     
-    // Starting items pool counts
     cargo: {
         "Ice Crystals": 0,
         "Elven Wine": 0,
@@ -12,10 +11,15 @@ window.playerInventory = {
         "Ancient Relics": 0
     },
     
-    // Progression limitation caps (Prepped for future upgrades chunk)
     maxCargoSpace: 15,
 
-    // Helper math calculation to read total weight footprint
+    // Progression Tier Tracker levels configuration dictionary
+    upgrades: {
+        caravan: 0,
+        guards: 0,
+        boots: 0
+    },
+
     getCurrentCargoCount() {
         return Object.values(this.cargo).reduce((total, current) => total + current, 0);
     }
