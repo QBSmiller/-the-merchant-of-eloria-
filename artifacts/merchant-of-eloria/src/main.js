@@ -24,7 +24,12 @@ const elements = {
     tabUpgrades: document.getElementById("tab-upgrades"),
     viewTravel: document.getElementById("view-travel"),
     viewMarket: document.getElementById("view-market"),
-    viewUpgrades: document.getElementById("view-upgrades")
+    viewUpgrades: document.getElementById("view-upgrades"),
+
+    // --- NEW TUTORIAL ELEMENTS SELECTION EXTENSIONS ---
+    btnHelp: document.getElementById("btn-help"),
+    tutorialModal: document.getElementById("tutorial-modal"),
+    btnCloseTutorial: document.getElementById("btn-close-tutorial")
 };
 
 window.mainEngine = {
@@ -188,12 +193,27 @@ function switchTab(targetView) {
 function initGame() {
     window.eventEngine.init();
     window.upgradeEngine.init();
-    window.adEngine.init(); // Launch base advertising layers
+    window.adEngine.init();
 
+    // Check if an existing profile save string is cached inside local storage
     const hasSave = window.upgradeEngine.loadGameData();
-    if (!hasSave) {
-        console.log("Initiating fresh merchant career trajectory.");
+    
+    if (hasSave) {
+        console.log("Welcome back, Merchant. Profile loaded successfully.");
+    } else {
+        console.log("No profile detected. Triggering Onboarding Handbook introduction.");
+        // AUTOMATED HOOK: Drop the overlay lock block to introduce new players to the loop
+        elements.tutorialModal.classList.remove("hidden");
     }
+
+    // --- MANUAL TOGGLE CONTROL EVENT INTERFACES ---
+    elements.btnHelp.addEventListener("click", () => {
+        elements.tutorialModal.classList.remove("hidden");
+    });
+
+    elements.btnCloseTutorial.addEventListener("click", () => {
+        elements.tutorialModal.classList.add("hidden");
+    });
 
     localMarketPrices = window.marketEngine.generateRegionalMarket(window.playerInventory.location);
     

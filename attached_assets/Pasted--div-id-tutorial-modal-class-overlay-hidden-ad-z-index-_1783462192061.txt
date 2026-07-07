@@ -1,0 +1,39 @@
+    <div id="tutorial-modal" class="overlay hidden ad-z-index">
+        <div class="tutorial-card">
+            <div class="tutorial-header">📜 Merchant's Handbook</div>
+            
+            <div class="tutorial-body">
+                <fieldset class="tutorial-section">
+                    <legend>The Background Story</legend>
+                    <p class="story-text">
+                        Eloria has fractured. Following the Great Sunder, safe trade routes collapsed, leaving the five outer realms economically isolated. As an aspiring merchant equipped with nothing but a rickety wooden carriage and 100 gold pieces, your goal is to bridge the borders, outmaneuver cutthroat market shifts, survive hazardous roads, and accumulate supreme wealth.
+                    </p>
+                </fieldset>
+
+                <fieldset class="tutorial-section">
+                    <legend>The Core Mercantile Loop</legend>
+                    <div class="visual-flow">
+                        <div class="flow-step">📥 BUY LOW<br><small>At Local Market</small></div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step">🚚 TRAVEL<br><small>Spend 1 Day</small></div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step">📤 SELL HIGH<br><small>Exploit Scarcity</small></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="tutorial-section">
+                    <legend>Game Systems Cheat Sheet</legend>
+                    <ul class="mechanic-list">
+                        <li><strong>📊 Market Economics:</strong> Item valuations shift by location. If you see a <span style="color:#ffcc00;">🔥 (BOOM)</span> warning flag, that item's global trade value has spiked by <strong>2.5x</strong> normal rates for the next 3 days!</li>
+                        <li><strong>⚠️ High Stakes Travel:</strong> Crossing regional borders incurs a <strong>30% chance</strong> of triggering a dynamic mid-travel encounter. You may encounter a free wreckage cache, or get cornered by highwaymen.</li>
+                        <li><strong>🛡️ Caravan Workshop:</strong> Reinvest your earnings immediately. Upgrade your carriage limits, hire guards to safely boost your ambush escape odds, or craft enchanted speed boots to preserve travel days.</li>
+                        <li><strong>💾 Automatic Persistence:</strong> Your inventory sheets, locations, and upgrade logs auto-save directly to your browser memory slot context with every trade or journey you finalize.</li>
+                    </ul>
+                </fieldset>
+            </div>
+
+            <button id="btn-close-tutorial" class="choice-btn close-tutorial-btn">
+                Begin Venture ×
+            </button>
+        </div>
+    </div>
