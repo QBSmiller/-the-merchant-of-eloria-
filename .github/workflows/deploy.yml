@@ -1,0 +1,46 @@
+name: Deploy to Itch.io via Butler
+
+on:
+  push:
+    branches:
+      - main  # Runs automatically whenever you commit/push code updates
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Game
+        run: pnpm --filter @workspace/merchant-of-eloria run build
+        env:
+          PORT: 3000
+          BASE_PATH: /
+
+      - name: Bundle Build Output into ZIP
+        run: zip -r game.zip .
+        working-directory: artifacts/merchant-of-eloria/dist/public
+
+      - name: Push to Itch.io via Butler Cloud Server
+        uses: mannekind/butler-publish-action@v1.2.0
+        with:
+          itch_user: YOUR_ITCH_USERNAME_HERE    # Replace with your actual Itch username
+          itch_game: the-merchant-of-eloria      # Replace with your actual Itch game URL slug
+          itch_target: html5
+          butler_api_key: ${{ secrets.BUTLER_API_KEY }}
+          path: artifacts/merchant-of-eloria/dist/public/game.zip
