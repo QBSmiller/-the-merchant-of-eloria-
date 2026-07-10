@@ -1,0 +1,76 @@
+// Triggered when a travel roll triggers a bandit ambush
+function triggerBanditEncounter() {
+    const currentGold = window.playerInventory.gold;
+    const currentCargoMax = window.playerInventory.maxCargoSpace;
+    const baseCargoMax = 15; // Starting carriage capacity
+
+    // 1. Calculate Extortion Percentage (Influenced by Carriage Size)
+    // Base demand scales randomly between 20% and 50%
+    const baseDemandPercent = Math.floor(Math.random() * (50 - 20 + 1)) + 20;
+    
+    // Conspicuous Carriage Modifier: Larger carriages look richer!
+    // Adds +5% to the demand for every 5 extra cargo slots upgraded beyond base capacity
+    const cargoUpgradeFactor = Math.max(0, currentCargoMax - baseCargoMax);
+    const carriageModifier = Math.floor(cargoUpgradeFactor / 5) * 5;
+    
+    // Clamp the final calculation tightly between the requested 20% and 75% limits
+    const finalDemandPercent = Math.min(baseDemandPercent + carriageModifier, 75);
+    const goldDemanded = Math.floor(currentGold * (finalDemandPercent / 100));
+
+    // Display the encounter choices inside your UI overlay
+    window.mainEngine.showChoiceModal({
+        title: "⚠️ HIGHWAY AMBUSH!",
+        description: `A ruthless band of local highwaymen surrounds your caravan. Spotting your size-${currentCargoMax} carriage, they demand a tribute of **${finalDemandPercent}%** of your wealth (**${goldDemanded}g**) to grant safe passage.`,
+        choices: [
+            {
+                text: `Pay Tribute (-${goldDemanded}g)`,
+                action: () => {
+                    window.playerInventory.gold = Math.max(0, window.playerInventory.gold - goldDemanded);
+                    window.mainEngine.updateHUD();
+                    window.mainEngine.closeModal();
+                    window.mainEngine.notify("You paid the toll. The bandits step aside... for now.");
+                }
+            },
+            {
+                text: "Whip the Horses & Flee!",
+                action: () => {
+                    attemptEscape();
+                }
+            }
+        ]
+    });
+}
+
+// Evaluates escape odds based on hired guards or random chance
+function attemptEscape() {
+    // Escape odds can be boosted by hired guards from your upgrade system
+    const guardCount = window.playerInventory.upgrades.guards || 0;
+    const baseEscapeChance = 0.40; // 40% base chance to escape cleanly
+    const guardBonus = guardCount * 0.15; // +15% safety factor per guard hired
+    const finalEscapeChance = Math.min(baseEscapeChance + guardBonus, 0.85);
+
+    const escapeRoll = Math.random();
+
+    if (escapeRoll <= finalEscapeChance) {
+        // --- ESCAPE SUCCESS ---
+        window.mainEngine.closeModal();
+        window.mainEngine.notify("⚡ Incredible! You outmaneuvered the ambushers and left them eating dust!");
+    } else {
+        // --- ESCAPE FAILURE (Brutal Penalties applied here) ---
+        const goldLoss = Math.floor(window.playerInventory.gold * 0.75);
+        window.playerInventory.gold = Math.max(0, window.playerInventory.gold - goldLoss);
+
+        // Wipe out ALL items sitting inside the cargo array sheets
+        for (const item in window.playerInventory.cargo) {
+            window.playerInventory.cargo[item] = 0;
+        }
+
+        window.mainEngine.updateHUD();
+        window.mainEngine.closeModal();
+        
+        window.mainEngine.showAlert({
+            title: "🛑 CAUGHT AND PLUNDERED!",
+            description: `The highwaymen shot out your carriage wheels! As punishment for trying to run, they beat your crew, **confiscated all cargo inside your hold**, and looted **75% of your gold reserves** (-${goldLoss}g).`
+        });
+    }
+}

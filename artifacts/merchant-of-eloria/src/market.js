@@ -17,20 +17,32 @@ window.marketEngine = {
         "Sylvara":              { "Ice Crystals": 1.4, "Elven Wine": 0.5, "Iron Scraps": 1.3, "Ancient Relics": 1.5 }
     },
 
+    // Per-city, per-item demand multiplier. 1.0 = normal (100%) value.
+    // Values below 1.0 represent a flooded/depressed local market; above 1.0 represents a demand spike (e.g. a BOOM event).
+    marketDemand: {
+        "The Citadel of Light": { "Ice Crystals": 1.0, "Elven Wine": 1.0, "Iron Scraps": 1.0, "Ancient Relics": 1.0 },
+        "The Frozen Reach":     { "Ice Crystals": 1.0, "Elven Wine": 1.0, "Iron Scraps": 1.0, "Ancient Relics": 1.0 },
+        "The Iron Horde Lands": { "Ice Crystals": 1.0, "Elven Wine": 1.0, "Iron Scraps": 1.0, "Ancient Relics": 1.0 },
+        "The Sands of Aethel":  { "Ice Crystals": 1.0, "Elven Wine": 1.0, "Iron Scraps": 1.0, "Ancient Relics": 1.0 },
+        "Sylvara":              { "Ice Crystals": 1.0, "Elven Wine": 1.0, "Iron Scraps": 1.0, "Ancient Relics": 1.0 }
+    },
+
     // Math function calculation loops running on every single jump transition
     generateRegionalMarket(location) {
         const localPrices = {};
         const modifiers = this.regionalModifiers[location] || {};
+        const demand = this.marketDemand[location] || {};
 
         for (const item in this.baseValues) {
             const base = this.baseValues[item];
             const multiplier = modifiers[item] || 1.0;
+            const demandFactor = demand[item] !== undefined ? demand[item] : 1.0;
 
             // Introduce slight global market instability fluctuations (-15% to +15%)
             const fluctuation = (Math.random() * 0.30) - 0.15;
 
             // Finalized buy calculation algorithm
-            let buyPrice = Math.round(base * multiplier * (1 + fluctuation));
+            let buyPrice = Math.round(base * multiplier * demandFactor * (1 + fluctuation));
             buyPrice = Math.max(1, buyPrice); // Protect from 0 gold bug values
 
             // Sell points are locked down to 85% of buy rates to block static loophole exploitation

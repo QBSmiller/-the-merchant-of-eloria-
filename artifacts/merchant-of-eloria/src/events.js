@@ -36,10 +36,28 @@ window.eventEngine = {
         this.modal.classList.remove("hidden");
 
         if (type === "BANDITS") {
+            const currentGold = window.playerInventory.gold;
+            const currentCargoMax = window.playerInventory.maxCargoSpace;
+            const baseCargoMax = 15; // Starting carriage capacity
+
+            // Base demand scales randomly between 20% and 50%
+            const baseDemandPercent = Math.floor(Math.random() * (50 - 20 + 1)) + 20;
+
+            // Conspicuous Carriage Modifier: larger carriages look richer!
+            // Adds +5% demand for every 5 extra cargo slots upgraded beyond base capacity
+            const cargoUpgradeFactor = Math.max(0, currentCargoMax - baseCargoMax);
+            const carriageModifier = Math.floor(cargoUpgradeFactor / 5) * 5;
+
+            // Clamp the final calculation between 20% and 75%
+            const finalDemandPercent = Math.min(baseDemandPercent + carriageModifier, 75);
+            const goldDemanded = Math.floor(currentGold * (finalDemandPercent / 100));
+
+            this.pendingBanditDemand = goldDemanded;
+
             this.title.textContent = "⚠️ Bandit Ambush!";
-            this.desc.textContent = "A group of masked highwaymen block your path, demanding tribute to pass through these borders safely!";
-            this.addChoice("Pay Ransom (Lose 30 Gold)", () => this.resolveBandits("PAY"));
-            this.addChoice("Attempt to Flee", () => this.resolveBandits("FLEE"));
+            this.desc.textContent = `A ruthless band of highwaymen surrounds your caravan. Spotting your size-${currentCargoMax} carriage, they demand a tribute of ${finalDemandPercent}% of your wealth (${goldDemanded}g) to grant safe passage.`;
+            this.addChoice(`Pay Tribute (-${goldDemanded}g)`, () => this.resolveBandits("PAY"));
+            this.addChoice("Whip the Horses & Flee!", () => this.resolveBandits("FLEE"));
         } 
         else if (type === "BOOM") {
             const items = Object.keys(window.playerInventory.cargo);
@@ -67,29 +85,33 @@ window.eventEngine = {
 
     resolveBandits(action) {
         if (action === "PAY") {
-            window.playerInventory.gold = Math.max(0, window.playerInventory.gold - 30);
-            alert("You hand over the coin. The bandits mock you but step aside.");
+            const goldDemanded = this.pendingBanditDemand || 0;
+            window.playerInventory.gold = Math.max(0, window.playerInventory.gold - goldDemanded);
+            alert("You paid the toll. The bandits step aside... for now.");
             window.upgradeEngine.saveGameData();
             this.closeModal();
         } 
         else if (action === "FLEE") {
-            const guardLevel = window.playerInventory.upgrades.guards || 0;
-            const finalizedEscapeChance = Math.min(0.95, 0.60 + (guardLevel * 0.15));
+            // Escape odds can be boosted by hired guards from the upgrade system
+            const guardCount = window.playerInventory.upgrades.guards || 0;
+            const baseEscapeChance = 0.40; // 40% base chance to escape cleanly
+            const guardBonus = guardCount * 0.15; // +15% safety factor per guard hired
+            const finalEscapeChance = Math.min(baseEscapeChance + guardBonus, 0.85);
 
-            if (Math.random() < finalizedEscapeChance) {
-                alert("Flee success! You whipped your mount forward and escaped unharmed!");
+            if (Math.random() < finalEscapeChance) {
+                alert("⚡ Incredible! You outmaneuvered the ambushers and left them eating dust!");
+                window.upgradeEngine.saveGameData();
                 this.closeModal();
             } else {
-                window.playerInventory.gold = Math.max(0, window.playerInventory.gold - 15);
-                let itemStolen = "None";
-                for (let item in window.playerInventory.cargo) {
-                    if (window.playerInventory.cargo[item] > 0) {
-                        window.playerInventory.cargo[item]--;
-                        itemStolen = item;
-                        break;
-                    }
+                // Brutal penalty: lose 75% of gold and all cargo is confiscated
+                const goldLoss = Math.floor(window.playerInventory.gold * 0.75);
+                window.playerInventory.gold = Math.max(0, window.playerInventory.gold - goldLoss);
+
+                for (const item in window.playerInventory.cargo) {
+                    window.playerInventory.cargo[item] = 0;
                 }
-                alert(`Caught! The bandits run you down, roughing you up for 15 Gold and stealing 1x [${itemStolen}] from your hold.`);
+
+                alert(`🛑 CAUGHT AND PLUNDERED! The highwaymen shot out your carriage wheels, confiscated all cargo from your hold, and looted 75% of your gold reserves (-${goldLoss}g).`);
                 window.upgradeEngine.saveGameData();
                 this.closeModal();
             }
